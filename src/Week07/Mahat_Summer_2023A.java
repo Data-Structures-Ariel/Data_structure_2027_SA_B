@@ -1,8 +1,9 @@
 package Week07;
 
-import java.util.Queue;
-import java.util.Random;
-import java.util.Scanner;
+import Structures.BinNode;
+import Structures.Node;
+
+import java.util.*;
 
 public class Mahat_Summer_2023A {
 
@@ -19,9 +20,6 @@ public class Mahat_Summer_2023A {
     static Scanner sc = new Scanner(System.in);
     static Random rd = new Random();
 
-    private static Queue<Integer> q1a(int i) {
-        return null;
-    }
 
     public static void main(String[] args) {
         int ans;
@@ -32,8 +30,26 @@ public class Mahat_Summer_2023A {
             System.out.println("------------------------------------------");
             switch (num) {
                 case 1:
-                    Queue<Integer> q = q1a(5);
+                    Queue<Integer> q = new LinkedList<>() {{
+                        int[] arr = {1, 4, 7, 3, 12, 10, 2};
+                        for (int i = arr.length - 1; i >= 0; i--) {
+                            add(arr[i]);
+                        }
+                    }};
+                    System.out.println(q);
+                    putInPlace(q, 9);
+                    System.out.println(q);
 
+                    Queue<Integer> q2 = new LinkedList<>() {{
+                        int[] arr = {12, 10, 8, 6, 4, 5, 2, 7};
+                        for (int i = arr.length - 1; i >= 0; i--) {
+                            add(arr[i]);
+                        }
+
+                    }};
+                    System.out.println(q2);
+                    moveToFront(q2, 5);
+                    System.out.println(q2);
                     break;
                 case 2:
                     break;
@@ -63,6 +79,40 @@ public class Mahat_Summer_2023A {
                     countObject(objects);
                     break;
                 case 5:
+                    Node<Integer> chain = new Node<>(100, new Node<>(40, new Node<>(20, new Node<>(100, new Node<>(100, new Node<>(20, new Node<>(30, new Node<>(20, new Node<>(20)))))))));
+                    printChain(chain);
+                    buildFreqList(chain);
+                    printChain(chain);
+
+                    chain = new Node<>(100, new Node<>(40, new Node<>(20, new Node<>(100, new Node<>(100, new Node<>(20, new Node<>(30, new Node<>(20, new Node<>(20)))))))));
+                    System.out.println(mostPopularNumber(chain));
+
+
+                    chain = new Node<>(9);
+                    printChain(chain);
+                    buildFreqList(chain);
+                    printChain(chain);
+
+                    chain = new Node<>(9, new Node<>(9));
+                    printChain(chain);
+                    buildFreqList(chain);
+                    printChain(chain);
+
+                    chain = new Node<>(9, new Node<>(9, new Node<>(9)));
+                    printChain(chain);
+                    buildFreqList(chain);
+                    printChain(chain);
+
+                    chain = new Node<>(1, new Node<>(2, new Node<>(3)));
+                    printChain(chain);
+                    buildFreqList(chain);
+                    printChain(chain);
+
+                    chain = new Node<>(1, new Node<>(1, new Node<>(3)));
+                    printChain(chain);
+                    buildFreqList(chain);
+                    printChain(chain);
+
                     break;
                 case 6:
                     break;
@@ -89,13 +139,139 @@ public class Mahat_Summer_2023A {
         }
     }
 
+    private static void printChain(Node<Integer> chain) {
+        while (chain != null) {
+            System.out.print(chain.getValue() + " -> ");
+            chain = chain.getNext();
+        }
+        System.out.println("null");
+    }
+
+    //O(n^2)
+    public static int mostPopularNumber(Node<Integer> chain) {
+        if (chain == null)
+            throw new NoSuchElementException();
+        buildFreqList(chain);
+        int max = 1;
+        int value = chain.getValue();
+        while (chain != null) {
+            int freq = chain.getNext().getValue();
+            if (freq > max) {
+                max = freq;
+                value = chain.getValue();
+            }
+            chain = chain.getNext().getNext();
+        }
+
+        return value;
+
+    }
+
+    public static void order(BinNode<Integer> chain) {
+        if (chain == null)
+            return;
+        BinNode<Integer> current = chain;
+        while (chain != null) {
+            int value = chain.getValue();
+            if (value % 2 == 0) {
+                swapChainValue(chain, current);
+                current = current.getRight();
+            }
+            chain = chain.getRight();
+        }
+    }
+
+    //O(n)
+    public static int putInPlace(Queue<Integer> q, int num) {
+        if (q == null)
+            return -1;
+
+        int index = 0;
+        Queue<Integer> bigger = new LinkedList<>();
+        Queue<Integer> smaller = new LinkedList<>();
+
+        while (!q.isEmpty()) {
+            int val = q.poll();
+            if (val < num) {
+                smaller.add(val);
+                index++;
+            } else
+                bigger.add(val);
+        }
+        while (!smaller.isEmpty())
+            q.add(smaller.poll());
+        q.add(num);
+        index++;
+        while (!bigger.isEmpty())
+            q.add(bigger.poll());
+        return index;
+    }
+
+    private static void swapChainValue(BinNode<Integer> n1, BinNode<Integer> n2) {
+        int item = n1.getValue();
+        n1.setValue(n2.getValue());
+        n2.setValue(item);
+    }
+
+    //O(n)
+    public static void moveToFront(Queue<Integer> q, int k) {
+        if (q == null || q.isEmpty())
+            return;
+        Queue<Integer> copy = new LinkedList<>();
+        Queue<Integer> temp = new LinkedList<>();
+        int size = 0;
+        while (!q.isEmpty()) {
+            size++;
+            copy.add(q.poll());
+        }
+        int d = size - k;
+        for (int i = 0; i < d; i++) {
+            temp.add(copy.poll());
+        }
+        while (!copy.isEmpty())
+            q.add(copy.poll());
+
+        while (!temp.isEmpty())
+            q.add(temp.poll());
+    }
+
+    //O(n^2)
+    public static void buildFreqList(Node<Integer> chain) {
+        if (chain == null)
+            return;
+
+        while (chain != null) {
+            Node<Integer> currentRunner = chain.getNext();
+            Node<Integer> prevRunner = chain;
+
+            int currentValue = chain.getValue();
+            int count = 1;
+            while (currentRunner != null) {
+                if (currentValue == currentRunner.getValue()) {
+                    count++;
+                    prevRunner.setNext(currentRunner.getNext());
+                    currentRunner = prevRunner.getNext();
+
+                } else {
+                    prevRunner = currentRunner;
+                    currentRunner = currentRunner.getNext();
+                }
+
+            }
+            Node<Integer> next = chain.getNext();
+            chain.setNext(new Node<>(count, next));
+            chain = next;
+        }
+
+    }
+
     private static void countObject(Object[] objects) {
-        int roses=0;
-        int flowers=0;
-        int other=0;
+        int roses = 0;
+        int flowers = 0;
+        int other = 0;
 
         for (int i = 0; i < objects.length; i++) {
-            if(objects[i] instanceof Rose)
+            if (objects[i] instanceof Rose)
                 roses++;
             else if (objects[i] instanceof Flower)
                 flowers++;
@@ -174,8 +350,7 @@ interface Musician {
     void play();
 }
 
- class Actor implements Dancer, Singer, Musician
-{
+class Actor implements Dancer, Singer, Musician {
     private String name;
     private int age;
 
